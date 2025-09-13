@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hamburgueria Fogo & Sabor — Cardápio Online</title>
+  <meta name="description" content="Cardápio digital com carrinho, busca, filtros e envio do pedido via WhatsApp. HTML, CSS e JS puros." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1115;           /* preto profundo */
+      --card:#161a23;         /* preto-azulado para cartões */
+      --muted:#98a1b3;        /* cinza azulado */
+      --text:#e8ecf3;         /* quase branco */
+      --brand:#e11d48;        /* vermelho principal */
+      --brand-2:#fb7185;      /* vermelho claro para gradiente */
+      --ok:#10b981;           /* verde de sucesso */
+      --warn:#f59e0b;         /* amarelo de aviso */
+      --radius:18px;
+      --shadow:0 12px 32px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: radial-gradient(1200px 800px at 10% -10%, rgba(225,29,72,.18), transparent 60%),
+                         radial-gradient(1200px 800px at 110% 10%, rgba(251,113,133,.10), transparent 60%),
+                         var(--bg);
+      color:var(--text); font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter: blur(6px);
+      background:rgba(15,17,21,.75); border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:44px; height:44px; border-radius:12px; background:
+      radial-gradient(60% 60% at 30% 30%, #fff4, transparent 60%),
+      linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow:0 10px 30px rgba(225,29,72,.3);
+      position:relative;
+    }
+    .logo::after{content:""; position:absolute; inset:8px; border:2px solid #fff3; border-radius:10px}
+    .title{font-weight:800; letter-spacing:.2px}
+    .subtitle{color:var(--muted); font-size:.92rem}
+
+    .actions{display:flex; align-items:center; gap:10px}
+    .btn{cursor:pointer; border:0; padding:10px 14px; border-radius:12px; background:#222736; color:var(--text); font-weight:600; transition:transform .2s ease, box-shadow .2s ease}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(0,0,0,.3)}
+    .btn.brand{background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:white}
+    .btn.ghost{background:transparent; border:1px solid #ffffff14}
+
+    /* Hero */
+    .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center; padding:28px 0}
+    .hero-card{background:linear-gradient(180deg, #ffffff05, #00000000); border:1px solid #ffffff12; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow)}
+    .hero h1{font-size:clamp(28px, 4vw, 42px); margin:0 0 10px}
+    .hero p{color:var(--muted); margin:0 0 16px}
+    .badges{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 0}
+    .badge{padding:6px 10px; background:#ffffff10; border:1px solid #ffffff14; border-radius:999px; font-weight:600; font-size:.85rem}
+    .search-wrap{display:flex; gap:10px; margin-top:18px}
+    .search{flex:1; background:#0f131b; border:1px solid #ffffff14; color:var(--text); padding:12px 14px; border-radius:12px; outline:none}
+    .search:focus{border-color:#ffffff2a; box-shadow:0 0 0 4px #ffffff10}
+    .hero-graphic{height:100%; min-height:220px; border-radius:var(--radius); background:
+      conic-gradient(from 210deg at 70% 40%, #0000 0 40deg, #ffffff06 0 140deg, #0000 0),
+      radial-gradient(600px 300px at 70% 10%, rgba(225,29,72,.18), transparent 60%),
+      linear-gradient(135deg, #171a21, #0d0f14);
+      border:1px solid #ffffff12; box-shadow:var(--shadow); position:relative; overflow:hidden}
+    .dots{position:absolute; inset:0; background-image:radial-gradient(#ffffff08 1px, transparent 1px); background-size:14px 14px; opacity:.5}
+
+    /* Tabs / categorias */
+    .tabs{display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 18px}
+    .tab{padding:8px 12px; border-radius:999px; border:1px solid #ffffff14; background:#111522; color:var(--text); font-weight:600; cursor:pointer; transition:.25s}
+    .tab:hover{background:#1c2233; color:var(--brand-2)}
+    .tab.active, .tab:active{background:linear-gradient(135deg, var(--brand), var(--brand-2)); border-color:transparent; color:#fff;}
+
+    /* Grid de produtos */
+    .grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:18px}
+    @media (max-width:1000px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2, 1fr)}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}}
+
+    .card{background:linear-gradient(180deg, #ffffff06, #00000000); border:1px solid #ffffff12; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; animation:fade .28s ease}
+    @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+    /* Ajuste imagens fixas e responsivas */
+    .thumb{width:100%; height:220px; background:#0e1016; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden}
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+
+    .pill{position:absolute; top:10px; left:10px; background:#00000080; color:#fff; padding:6px 8px; border-radius:999px; border:1px solid #ffffff24; font-size:.8rem}
+    .card-body{padding:14px}
+    .card h3{margin:0 0 6px; font-size:1.05rem}
+    .desc{color:#b8c0cf; font-size:.92rem; min-height:40px}
+    .price{margin:10px 0 12px; font-weight:800}
+    .qty{display:flex; align-items:center; gap:10px}
+    .stepper{display:flex; align-items:center; border:1px solid #ffffff1a; border-radius:12px; overflow:hidden}
+    .stepper button{width:36px; height:36px; background:#111522; color:#fff; border:0; cursor:pointer}
+    .stepper input{width:44px; text-align:center; background:#0f131b; color:#fff; border:0; height:36px}
+    .add-btn{margin-left:auto; background:linear-gradient(135deg, var(--brand), var(--brand-2)); border:0; color:#fff; padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:700}
+    .add-btn:hover{transform:translateY(-1px)}
+
+    /* Carrinho (drawer) */
+    .cart-toggle{position:fixed; right:18px; bottom:18px; z-index:60; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; border:0; padding:14px 16px; border-radius:999px; box-shadow:var(--shadow); font-weight:800; cursor:pointer}
+    .cart-count{background:#0009; padding:2px 8px; border-radius:999px; margin-left:8px; border:1px solid #ffffff33}
+
+    .drawer{position:fixed; top:0; right:-420px; width:420px; max-width:92vw; height:100%; background:#0f1318; border-left:1px solid #ffffff12; box-shadow: -20px 0 60px rgba(0,0,0,.45); z-index:70; transition:right .28s ease}
+    .drawer.open{right:0}
+    .drawer header{position:sticky; top:0; background:#0f1318b3; backdrop-filter: blur(6px); border-bottom:1px solid #ffffff12}
+    .drawer .container{padding:16px}
+    .drawer h2{margin:4px 0 0}
+    .cart-items{padding:12px 16px; display:flex; flex-direction:column; gap:12px; max-height:48vh; overflow:auto}
+    .cart-item{display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:10px; border:1px solid #ffffff12; border-radius:14px; padding:8px}
+    .cart-item img{width:52px; height:52px; object-fit:cover; border-radius:10px}
+    .ci-title{font-weight:700}
+    .ci-controls{display:flex; align-items:center; gap:8px}
+    .ci-controls button{width:28px; height:28px; border-radius:8px; border:1px solid #ffffff18; background:#121826; color:#fff; cursor:pointer}
+    .ci-remove{background:none; border:none; color:#fff8; cursor:pointer}
+    .cart-empty{color:var(--muted); text-align:center; padding:16px}
+    .cart-footer{border-top:1px solid #ffffff12; padding:14px 16px; display:grid; gap:8px}
+    .line{display:flex; align-items:center; justify-content:space-between; color:#c9d1e1}
+    .total{font-weight:900; font-size:1.1rem}
+    .checkout{margin-top:6px; padding:12px 14px; border-radius:12px; border:0; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; font-weight:800; cursor:pointer}
+    .checkout:hover{transform:translateY(-1px)}
+
+    /* Modal de finalização */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:#0008; z-index:80}
+    .modal.open{display:grid}
+    .dialog{width:560px; max-width:92vw; background:#0e121a; border:1px solid #ffffff12; border-radius:16px; box-shadow:var(--shadow)}
+    .dialog header{padding:16px 18px; border-bottom:1px solid #ffffff12}
+    .dialog .body{padding:16px 18px; display:grid; gap:12px}
+    .dialog label{font-weight:600; color:#dbe2ef}
+    .dialog input, .dialog textarea, .dialog select{
+      background:#0b0f16; border:1px solid #ffffff14; color:#fff; padding:10px 12px; border-radius:10px; outline:none
+    }
+    .dialog textarea{min-height:84px; resize:vertical}
+    .dialog .actions{display:flex; justify-content:flex-end; gap:10px; padding:12px 18px 18px}
+
+    footer{margin:40px 0 60px; color:#98a1b3; text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">Hamburgueria Fogo & Sabor</div>
+          <div class="subtitle">Delivery • Retirada • 18h–23h</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="btnInfo">Taxa & Horários</button>
+        <button class="btn brand" id="btnVerCarrinho">Ver carrinho</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>🔥 Experiência <span style="color:var(--brand-2)">artesanal</span> no seu pedido</h1>
+        <p>Escolha seus favoritos, monte seu combo e finalize pelo WhatsApp. Rápido, sem complicação e com muito sabor.</p>
+        <div class="badges">
+          <span class="badge">Carnes selecionadas</span>
+          <span class="badge">Pão brioche</span>
+          <span class="badge">Molhos exclusivos</span>
+        </div>
+        <div class="search-wrap">
+          <input id="searchInput" class="search" type="search" placeholder="Buscar por item ou ingrediente..." aria-label="Buscar"/>
+          <button id="clearSearch" class="btn">Limpar</button>
+        </div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="hero-graphic" aria-hidden="true">
+        <div class="dots"></div>
+      </div>
+    </section>
+
+    <section>
+      <div id="grid" class="grid" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      Desenvolvido por Digitalize Agência com ❤ 
+    </footer>
+  </main>
+
+  <!-- Botão flutuante carrinho -->
+  <button class="cart-toggle" id="cartToggle" aria-label="Abrir carrinho">
+    Carrinho <span class="cart-count" id="cartCount">0</span>
+  </button>
+
+  <!-- Drawer carrinho -->
+  <aside class="drawer" id="drawer">
+    <header>
+      <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <h2>Seu pedido</h2>
+        <button class="btn" id="closeDrawer">Fechar</button>
+      </div>
+    </header>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="line"><span>Subtotal</span> <strong id="subtotal">R$ 0,00</strong></div>
+      <div class="line"><span>Taxa de entrega</span> <span id="taxaEntrega" data-valor="7">R$ 7,00</span></div>
+      <div class="line total"><span>Total</span> <span id="total">R$ 0,00</span></div>
+      <button class="checkout" id="btnCheckout">Finalizar pelo WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- Modal checkout -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <header><strong>Finalizar pedido</strong></header>
+      <div class="body">
+        <label for="nome">Seu nome</label>
+        <input id="nome" type="text" placeholder="Ex: Luiz Carlos"/>
+        <label for="endereco">Endereço (rua, nº, bairro)</label>
+        <textarea id="endereco" placeholder="Av. Central, 123 - Centro, Apto 45"></textarea>
+        <label for="pagamento">Forma de pagamento</label>
+        <select id="pagamento">
+          <option value="PIX">PIX</option>
+          <option value="Cartão">Cartão</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+        <label for="obs">Observações</label>
+        <textarea id="obs" placeholder="Ex: ponto da carne, sem cebola, etc."></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" id="cancelCheckout">Cancelar</button>
+        <button class="btn brand" id="confirmCheckout">Enviar pelo WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIGURAÇÕES RÁPIDAS ======
+    const WHATS_PHONE = "5562999176992"; // Coloque aqui o número no formato DDI + DDD + número, sem +
+
+    // Catálogo (pode editar/expandir à vontade)
+    const CATEGORIES = [
+      { id: 'all', label: 'Todos' }, // filtro "Todos"
+      { id: 'burgers', label: 'Burguers' },
+      { id: 'combos', label: 'Combos' },
+      { id: 'sides', label: 'Acompanhamentos' },
+      { id: 'drinks', label: 'Bebidas' },
+      { id: 'desserts', label: 'Sobremesas' },
+    ];
+
+    const PRODUCTS = [
+      // Burgers
+      { id:'bx1', cat:'burgers', name:'Clássico Brioche', price:24.90, desc:'Blend 160g, queijo prato, alface, tomate, maionese da casa no brioche.', img:'https://images.unsplash.com/photo-1550317138-10000687a72b?q=80&w=1200&auto=format&fit=crop' },
+      { id:'bx2', cat:'burgers', name:'Cheddar Bacon', price:29.90, desc:'Blend 160g, cheddar cremoso, bacon crocante e cebola caramelizada.', img:'https://www.estadao.com.br/resizer/v2/3CPW6XQ5O5OHBLBHBOORZ4KTLU.jpg?quality=80&auth=e72ab9cd1d94441eaba3bf51e3ef2421fbffd6bf84fbc51ce4ce5df56ccd4359&width=1200&height=1200&focal=0,0' },
+      { id:'bx3', cat:'burgers', name:'Duplo Smash', price:34.90, desc:'Dois smash 100g, american cheese, picles e molho especial.', img:'https://conteudo.imguol.com.br/c/entretenimento/05/2022/11/03/smash-duplo-supreme-do-pa-1667487357987_v2_900x506.png' },
+      { id:'bx4', cat:'burgers', name:'Picante Vulcão', price:31.90, desc:'Blend 160g, pepper-jelly, pimenta jalapeño e maionese defumada.', img:'https://f.i.uol.com.br/fotografia/2022/04/02/1648898749624832bdc6073_1648898749_3x2_rt.jpg' },
+
+      // Combos
+      { id:'cx1', cat:'combos', name:'Combo Clássico', price:39.90, desc:'Clássico Brioche + batata pequena + refri lata.', img:'https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1200&auto=format&fit=crop' },
+      { id:'cx2', cat:'combos', name:'Combo Cheddar', price:44.90, desc:'Cheddar Bacon + batata média + refri lata.', img:'https://brazzabnu.chefware.com.br/95/0/0/mega-promo-combo-piscina-de-cheddar.jpg' },
+
+      // Acompanhamentos
+      { id:'sx1', cat:'sides', name:'Batata Palito', price:12.00, desc:'Batata palito crocante 200g.', img:'https://s2-receitas.glbimg.com/-_ZwKQb29veOrMh0he5XiZwBVSE=/0x0:1280x960/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_1f540e0b94d8437dbbc39d567a1dee68/internal_photos/bs/2021/T/s/k5IyV7RSyo9ewhZ3Qoaw/batata-frita-e-de-casa.jpeg' },
+      { id:'sx2', cat:'sides', name:'Anéis de Cebola', price:15.00, desc:'Porção 12 unidades, crocância absurda.', img:'https://guiadacozinha.com.br/wp-content/uploads/2018/05/aneldecebola.webp' },
+
+      // Bebidas
+      { id:'dx1', cat:'drinks', name:'Refrigerante Lata', price:6.50, desc:'Coca / Guaraná / Sprite', img:'https://prezunic.vtexassets.com/arquivos/ids/210693/66db573a62edc14e790f8550.jpg?v=638612475473130000' },
+      { id:'dx2', cat:'drinks', name:'Suco Natural 300ml', price:9.90, desc:'Laranja / Abacaxi / Maracujá', img:'https://images.unsplash.com/photo-1510626176961-4b57d4fbad03?q=80&w=1200&auto=format&fit=crop' },
+
+      // Sobremesas
+      { id:'zx1', cat:'desserts', name:'Brownie Quente', price:14.90, desc:'Brownie com calda de chocolate.', img:'https://canaldareceita.com.br/wp-content/uploads/2025/06/Brownie-Quente-com-Calda-de-Chocolate-e-Sorvete.jpg.webp' },
+      { id:'zx2', cat:'desserts', name:'Churros Gourmet', price:12.90, desc:'6 unidades com doce de leite.', img:'https://s2-g1.glbimg.com/RpKSOnicxvygFtL36uHmFRFwoLs=/0x0:660x440/984x0/smart/filters:strip_icc()/s.glbimg.com/jo/g1/f/original/2016/11/25/churros.jpg' },
+    ];
+
+    // ====== UTIL ======
+    const fmt = (n) => n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => [...el.querySelectorAll(s)];
+
+    // ====== ESTADO ======
+    let state = {
+      cat: 'all', // começa em "Todos"
+      search: '',
+      cart: JSON.parse(localStorage.getItem('cart_v1')||'[]'),
+    };
+
+    // ====== RENDER ======
+    function renderTabs(){
+      const tabs = qs('#tabs');
+      tabs.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'tab' + (state.cat===c.id ? ' active' : '');
+        b.textContent = c.label;
+        b.onclick = () => { state.cat = c.id; renderTabs(); renderGrid(); scrollToGrid(); };
+        tabs.appendChild(b);
+      });
+    }
+
+    function filteredProducts(){
+      return PRODUCTS.filter(p => state.cat==='all' || p.cat===state.cat)
+        .filter(p => {
+          if(!state.search) return true;
+          const t = `${p.name} ${p.desc}`.toLowerCase();
+          return t.includes(state.search.toLowerCase());
+        });
+    }
+
+    function renderGrid(){
+      const grid = qs('#grid');
+      const items = filteredProducts();
+      grid.innerHTML = items.map(p => cardHtml(p)).join('');
+      // liga stepper e add
+      items.forEach(p => bindCardEvents(p.id));
+    }
+
+    function cardHtml(p){
+      return `
+      <article class="card" data-id="${p.id}">
+        <div class="thumb"><img src="${p.img}" alt="${p.name}"/><span class="pill">${CATEGORIES.find(c=>c.id===p.cat).label}</span></div>
+        <div class="card-body">
+          <h3>${p.name}</h3>
+          <div class="desc">${p.desc}</div>
+          <div class="price">${fmt(p.price)}</div>
+          <div class="qty">
+            <div class="stepper">
+              <button aria-label="Diminuir" data-action="dec">−</button>
+              <input type="number" min="1" value="1" inputmode="numeric" />
+              <button aria-label="Aumentar" data-action="inc">+</button>
+            </div>
+            <button class="add-btn" data-action="add">Adicionar</button>
+          </div>
+        </div>
+      </article>`
+    }
+
+    function bindCardEvents(id){
+      const card = qs(`[data-id="${id}"]`);
+      const input = qs('input', card);
+      qsa('button[data-action]', card).forEach(btn=>{
+        btn.onclick = () => {
+          const a = btn.dataset.action;
+          if(a==='inc') input.value = (+input.value||1)+1;
+          if(a==='dec') input.value = Math.max(1, (+input.value||1)-1);
+          if(a==='add') addToCart(id, +input.value||1);
+        }
+      });
+    }
+
+    // ====== CARRINHO ======
+    function persist(){ localStorage.setItem('cart_v1', JSON.stringify(state.cart)); }
+
+    function addToCart(id, qty=1){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const i = state.cart.findIndex(x=>x.id===id);
+      if(i>-1){ state.cart[i].qty += qty; }
+      else { state.cart.push({ id, name:p.name, price:p.price, img:p.img, qty }); }
+      notify(`${p.name} adicionado ao carrinho.`);
+      updateCart(); openDrawer();
+    }
+
+    function removeFromCart(id){
+      state.cart = state.cart.filter(x=>x.id!==id); updateCart();
+    }
+
+    function changeQty(id, delta){
+      const i = state.cart.findIndex(x=>x.id===id);
+      if(i>-1){ state.cart[i].qty = Math.max(1, state.cart[i].qty + delta); updateCart(); }
+    }
+
+    function cartTotal(){ return state.cart.reduce((s,i)=> s + i.price*i.qty, 0); }
+
+    function updateCart(){
+      const list = qs('#cartItems');
+      const count = qs('#cartCount');
+      const sub = qs('#subtotal');
+      const taxaEl = qs('#taxaEntrega');
+      const taxa = Number(taxaEl.dataset.valor||0);
+      const totalEl = qs('#total');
+
+      count.textContent = state.cart.reduce((s,i)=>s+i.qty,0);
+      if(state.cart.length===0){
+        list.innerHTML = `<div class="cart-empty">Seu carrinho está vazio. Bora adicionar um burger? 🍔</div>`;
+      } else {
+        list.innerHTML = state.cart.map(i=>cartItemHtml(i)).join('');
+        state.cart.forEach(i=>bindCartItemEvents(i.id));
+      }
+      sub.textContent = fmt(cartTotal());
+      totalEl.textContent = fmt(cartTotal()+taxa);
+      persist();
+    }
+
+    function cartItemHtml(i){
+      return `
+        <div class="cart-item" data-id="${i.id}">
+          <img src="${i.img}" alt="${i.name}"/>
+          <div>
+            <div class="ci-title">${i.name}</div>
+            <div style="color:#b8c0cf">${fmt(i.price)} • cada</div>
+          </div>
+          <div class="ci-controls">
+            <button data-action="dec">−</button>
+            <span>${i.qty}</span>
+            <button data-action="inc">+</button>
+            <button class="ci-remove" data-action="rm" title="Remover">✕</button>
+          </div>
+        </div>`
+    }
+
+    function bindCartItemEvents(id){
+      const el = qs(`.cart-item[data-id="${id}"]`);
+      qsa('button[data-action]', el).forEach(b=>{
+        b.onclick = () => {
+          const a = b.dataset.action;
+          if(a==='inc') changeQty(id, +1);
+          if(a==='dec') changeQty(id, -1);
+          if(a==='rm') removeFromCart(id);
+        }
+      })
+    }
+
+    // ====== UI ======
+    const drawer = qs('#drawer');
+    function openDrawer(){ drawer.classList.add('open'); }
+    function closeDrawer(){ drawer.classList.remove('open'); }
+
+    function notify(text){
+      const n = document.createElement('div');
+      n.textContent = text;
+      n.style.position='fixed'; n.style.right='18px'; n.style.bottom='86px'; n.style.padding='10px 14px';
+      n.style.background='linear-gradient(135deg, var(--brand), var(--brand-2))'; n.style.color='#fff';
+      n.style.borderRadius='12px'; n.style.boxShadow='var(--shadow)'; n.style.zIndex='90';
+      document.body.appendChild(n);
+      setTimeout(()=> n.remove(), 2000);
+    }
+
+    function scrollToGrid(){
+      qs('#grid').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    // ====== CHECKOUT (WhatsApp) ======
+    function buildWhatsMessage(){
+      const lines = [];
+      lines.push('🔥 *Pedido — Hamburgueria Fogo & Sabor*');
+      lines.push('');
+      state.cart.forEach((i, idx)=>{
+        lines.push(`${idx+1}. ${i.name}  x${i.qty}  —  ${fmt(i.price*i.qty)}`);
+      });
+      lines.push('');
+      const taxa = Number(qs('#taxaEntrega').dataset.valor||0);
+      lines.push(`Subtotal: ${fmt(cartTotal())}`);
+      lines.push(`Taxa de entrega: ${fmt(taxa)}`);
+      lines.push(`*Total:* ${fmt(cartTotal()+taxa)}`);
+      lines.push('');
+      lines.push(`Cliente: ${qs('#nome').value || '—'}`);
+      lines.push(`Endereço: ${qs('#endereco').value || '—'}`);
+      lines.push(`Pagamento: ${qs('#pagamento').value}`);
+      const obs = qs('#obs').value.trim();
+      if(obs) lines.push(`Obs: ${obs}`);
+      lines.push('');
+      lines.push('Enviado pelo cardápio online.');
+      return encodeURIComponent(lines.join('\n'));
+    }
+
+    function goWhats(){
+      if(state.cart.length===0){ notify('Seu carrinho está vazio.'); return; }
+      const url = `https://wa.me/${WHATS_PHONE}?text=${buildWhatsMessage()}`;
+      window.open(url, '_blank');
+    }
+
+    // ====== BINDINGS ======
+    function bind(){
+      // busca
+      qs('#searchInput').addEventListener('input', e=>{ state.search = e.target.value; renderGrid(); });
+      qs('#clearSearch').onclick = ()=>{ state.search=''; qs('#searchInput').value=''; renderGrid(); };
+
+      // carrinho
+      qs('#cartToggle').onclick = openDrawer;
+      qs('#btnVerCarrinho').onclick = openDrawer;
+      qs('#closeDrawer').onclick = closeDrawer;
+
+      // checkout
+      qs('#btnCheckout').onclick = ()=>{ openModal(); };
+      qs('#cancelCheckout').onclick = closeModal;
+      qs('#confirmCheckout').onclick = ()=>{ closeModal(); goWhats(); };
+
+      // info
+      qs('#btnInfo').onclick = ()=>{
+        alert('Taxa de entrega padrão R$ 7,00 (configurável). Atendimento 18h–23h. Retirada gratuita no balcão.');
+      }
+
+      // fechar modal ao clicar fora
+      qs('#modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') closeModal(); });
+
+      // esc
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeModal(); closeDrawer(); }});
+    }
+
+    function openModal(){ qs('#modal').classList.add('open'); }
+    function closeModal(){ qs('#modal').classList.remove('open'); }
+
+    // ====== INIT ======
+    function init(){
+      renderTabs();
+      renderGrid();
+      updateCart();
+      bind();
+    }
+
+    init();
+  </script>
+</body>
+</html>
